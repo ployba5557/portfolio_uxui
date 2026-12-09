@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Pornpailin Phimprao - Portfolio</title>
+    <!-- ใส่รูปบนแท็บเบราเซอร์ (Favicon) -->
+    <link rel="icon" type="image/png" href="img/favicon.png">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <!-- Google Fonts: Freehand & Inter -->
@@ -42,6 +44,12 @@
             scroll-behavior: smooth;
         }
 
+        body.modal-open,
+        body.modal-open .viewport-container {
+            overflow: hidden !important;
+            scroll-snap-type: none !important;
+        }
+
         /* คลาสสำหรับแต่ละ Section ให้บล็อกสไลด์พอดีเต็มจอทุกอุปกรณ์ */
         .section-snap {
             width: 100%;
@@ -68,6 +76,52 @@
             opacity: 1;
             transform: translateY(0) scale(1);
         }
+
+        /* Scrollbar สวยงามสำหรับ Details Modal */
+        .details-scroll {
+            overscroll-behavior: contain;
+        }
+
+        .details-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .details-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 999px;
+        }
+
+        .details-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+        }
+
+        .details-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        /* Figma Overlay Move In / Move Out Upward (Duration: 300ms, Easing: Slow) */
+        .overlay-backdrop {
+            opacity: 0;
+            overscroll-behavior: contain;
+            transition: opacity 300ms cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        .overlay-backdrop.is-open {
+            opacity: 1;
+        }
+
+        .overlay-panel {
+            transform: translateY(100vh);
+            opacity: 0.95;
+            overscroll-behavior: contain;
+            transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1), opacity 300ms cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        .overlay-backdrop.is-open .overlay-panel {
+            transform: translateY(0);
+            opacity: 1;
+        }
     </style>
 </head>
 
@@ -77,7 +131,7 @@
     <div
         class="fixed inset-0 w-full h-full overflow-hidden pointer-events-none z-0 bg-[#1A1A1A] flex items-center justify-center">
         <div
-            class="relative w-[1600px] h-[1200px] filter blur-[120px] pointer-events-none opacity-100 scale-100 sm:scale-100 md:scale-100 transition-transform">
+            class="relative w-[1600px] h-[1200px] filter blur-[100px] pointer-events-none opacity-100 scale-100 sm:scale-100 md:scale-100 transition-transform">
             <div class="anim-vec1 absolute bg-[rgba(138,183,228,0.7)] transition-all"></div>
             <div class="anim-vec2 absolute bg-[rgba(35,223,173,0.7)] transition-all"></div>
             <div class="anim-vec3 absolute bg-[rgba(160,227,164,0.7)] transition-all"></div>
@@ -89,23 +143,74 @@
         </div>
     </div>
 
-    <!-- 2. แถบเมนูด้านบน (Navbar) แบบ Fixed ตามลงไปเวลา Scroll -->
-    <div
-        class="fixed top-[15px] left-1/2 -translate-x-1/2 w-full max-w-[1168px] px-4 h-[70px] p-[10px] z-50 flex justify-center animate-fade-in-down pointer-events-auto">
-        <div
-            class="w-full max-w-[1148px] h-[50px] bg-[rgba(255,255,255,0.2)] rounded-[70px] backdrop-blur-md shadow-lg">
-        </div>
-    </div>
+    <!-- 2. แถบเมนูด้านบน (Nav bar 1193x50, padding 0 48px, radius 18px) แบบ Fixed ตามลงไปเวลา Scroll -->
+    <header class="fixed top-[15px] left-1/2 -translate-x-1/2 w-full max-w-[1225px] px-4 z-50 animate-fade-in-down pointer-events-auto">
+        <nav aria-label="Main navigation"
+            class="mx-auto w-full max-w-[1193px] h-[50px] px-4 md:px-[48px] flex flex-row items-center justify-between bg-[rgba(0,0,0,0.2)] rounded-[18px] backdrop-blur-md shadow-lg">
+            <!-- Frame 131: Logo -->
+            <a href="#hero-section" data-nav="hero-section"
+                class="h-[36px] flex items-center justify-center font-freehand font-normal text-[20px] leading-[36px] text-[rgba(255,255,255,0.95)] whitespace-nowrap shrink-0">Pornpailin</a>
+
+            <!-- all/nav bar (gap 24px) -->
+            <div class="hidden md:flex flex-row items-center justify-center gap-[24px] h-[50px]">
+                <a href="#hero-section" data-nav="hero-section" class="relative group/nav h-[50px] flex flex-col items-center py-[9px] hover:py-[7px] gap-[1px] text-white/70 hover:text-white transition-all duration-300 cursor-pointer shrink-0">
+                    <!-- Rectangle 7: เส้นใต้ตอน hover (3px, #A7A7A7, radius 20px) -->
+                    <span aria-hidden="true" class="pointer-events-none absolute left-0 right-0 top-[40px] h-[3px] rounded-[20px] bg-[#A7A7A7] opacity-0 scale-x-50 group-hover/nav:opacity-100 group-hover/nav:scale-x-100 transition-all duration-300"></span>
+                    <svg class="w-[16px] h-[16px] fill-[#E6E6E6]" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.47334 1.52669C8.41167 1.46489 8.33841 1.41585 8.25776 1.3824C8.17711 1.34895 8.09066 1.33173 8.00335 1.33173C7.91603 1.33173 7.82958 1.34895 7.74893 1.3824C7.66828 1.41585 7.59502 1.46489 7.53335 1.52669L2.19334 6.86002C2.13156 6.92232 2.08267 6.99619 2.0495 7.07742C2.01632 7.15864 1.9995 7.24562 2.00001 7.33336V13.3334C2.00001 14.0667 2.60001 14.6667 3.33334 14.6667H5.33334C5.70001 14.6667 6.00001 14.3667 6.00001 14V9.33336H10V14C10 14.3667 10.3 14.6667 10.6667 14.6667H12.6667C13.4 14.6667 14 14.0667 14 13.3334V7.33336C14 7.15336 13.9267 6.98669 13.8067 6.86002L8.47334 1.52669Z"/></svg>
+                    <span class="font-inter font-semibold text-[12px] leading-[15px] text-center">Home</span>
+                </a>
+                <a href="#about-section" data-nav="about-section" class="relative group/nav h-[50px] flex flex-col items-center py-[9px] hover:py-[7px] gap-[1px] text-white/70 hover:text-white transition-all duration-300 cursor-pointer shrink-0">
+                    <!-- Rectangle 7: เส้นใต้ตอน hover (3px, #A7A7A7, radius 20px) -->
+                    <span aria-hidden="true" class="pointer-events-none absolute left-0 right-0 top-[40px] h-[3px] rounded-[20px] bg-[#A7A7A7] opacity-0 scale-x-50 group-hover/nav:opacity-100 group-hover/nav:scale-x-100 transition-all duration-300"></span>
+                    <svg class="w-[16px] h-[16px] fill-[#E6E6E6]" viewBox="0 0 16 16" aria-hidden="true"><path d="M7.99984 1.33331L8.07784 1.33798C8.22665 1.35553 8.36521 1.4227 8.47116 1.52865C8.57712 1.63461 8.64429 1.77317 8.66184 1.92198L8.6665 1.99998V4.66665L8.66984 4.76665C8.69369 5.08409 8.83034 5.38253 9.05508 5.608C9.27981 5.83347 9.5778 5.97109 9.89517 5.99598L9.99984 5.99998H12.6665L12.7445 6.00465C12.8933 6.0222 13.0319 6.08937 13.1378 6.19532C13.2438 6.30128 13.311 6.43984 13.3285 6.58865L13.3332 6.66665V12.6666C13.3332 13.1768 13.1383 13.6677 12.7883 14.0388C12.4383 14.41 11.9598 14.6334 11.4505 14.6633L11.3332 14.6666H4.6665C4.15636 14.6667 3.66549 14.4718 3.29433 14.1218C2.92317 13.7718 2.69977 13.2932 2.66984 12.784L2.6665 12.6666V3.33331C2.66648 2.82317 2.86139 2.3323 3.21136 1.96114C3.56133 1.58998 4.03991 1.36657 4.54917 1.33665L4.6665 1.33331H7.99984ZM6.33317 6.66665C5.89114 6.66665 5.46722 6.84224 5.15466 7.1548C4.8421 7.46736 4.6665 7.89128 4.6665 8.33331V10.3333C4.6665 10.7753 4.8421 11.1993 5.15466 11.5118C5.46722 11.8244 5.89114 12 6.33317 12C6.7752 12 7.19912 11.8244 7.51168 11.5118C7.82424 11.1993 7.99984 10.7753 7.99984 10.3333C7.99984 10.1565 7.9296 9.98693 7.80457 9.86191C7.67955 9.73688 7.50998 9.66665 7.33317 9.66665C7.15636 9.66665 6.98679 9.73688 6.86177 9.86191C6.73674 9.98693 6.6665 10.1565 6.6665 10.3333C6.6665 10.4217 6.63139 10.5065 6.56887 10.569C6.50636 10.6315 6.42158 10.6666 6.33317 10.6666C6.24476 10.6666 6.15998 10.6315 6.09747 10.569C6.03496 10.5065 5.99984 10.4217 5.99984 10.3333V8.33331C5.99984 8.24491 6.03496 8.16012 6.09747 8.09761C6.15998 8.0351 6.24476 7.99998 6.33317 7.99998C6.42158 7.99998 6.50636 8.0351 6.56887 8.09761C6.63139 8.16012 6.6665 8.24491 6.6665 8.33331C6.6665 8.51012 6.73674 8.67969 6.86177 8.80472C6.98679 8.92974 7.15636 8.99998 7.33317 8.99998C7.50998 8.99998 7.67955 8.92974 7.80457 8.80472C7.9296 8.67969 7.99984 8.51012 7.99984 8.33331C7.99984 8.11444 7.95673 7.89772 7.87297 7.69551C7.78921 7.4933 7.66645 7.30957 7.51168 7.1548C7.35692 7.00004 7.17319 6.87727 6.97098 6.79351C6.76877 6.70976 6.55204 6.66665 6.33317 6.66665ZM10.8285 6.68665C10.657 6.64369 10.4754 6.67061 10.3238 6.7615C10.1721 6.8524 10.0628 6.99981 10.0198 7.17131L9.6665 8.58398L9.31317 7.17131C9.29241 7.08585 9.25494 7.00534 9.20293 6.93442C9.15091 6.8635 9.08538 6.80358 9.01011 6.75809C8.93483 6.71261 8.8513 6.68247 8.76433 6.66942C8.67735 6.65636 8.58865 6.66064 8.50334 6.68201C8.41803 6.70338 8.33779 6.74142 8.26724 6.79394C8.1967 6.84646 8.13724 6.91242 8.0923 6.98802C8.04736 7.06362 8.01781 7.14736 8.00538 7.23443C7.99294 7.32149 7.99786 7.41016 8.01984 7.49531L9.01984 11.4953C9.18784 12.1686 10.1452 12.1686 10.3132 11.4953L11.3132 7.49531C11.3561 7.32381 11.3292 7.14226 11.2383 6.99061C11.1474 6.83895 11 6.72961 10.8285 6.68665ZM9.99917 1.99931L12.6665 4.66665H9.99984L9.99917 1.99931Z"/></svg>
+                    <span class="font-inter font-semibold text-[12px] leading-[15px] text-center">Resume</span>
+                </a>
+                <a href="#project-section" data-nav="project-section" class="relative group/nav h-[50px] flex flex-col items-center py-[9px] hover:py-[7px] gap-[1px] text-white/70 hover:text-white transition-all duration-300 cursor-pointer shrink-0">
+                    <!-- Rectangle 7: เส้นใต้ตอน hover (3px, #A7A7A7, radius 20px) -->
+                    <span aria-hidden="true" class="pointer-events-none absolute left-0 right-0 top-[40px] h-[3px] rounded-[20px] bg-[#A7A7A7] opacity-0 scale-x-50 group-hover/nav:opacity-100 group-hover/nav:scale-x-100 transition-all duration-300"></span>
+                    <svg class="w-[16px] h-[16px] fill-[#E6E6E6]" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.99979 2.66669C2.99979 2.48988 3.07003 2.32031 3.19505 2.19528C3.32008 2.07026 3.48965 2.00002 3.66646 2.00002H12.3331C12.5099 2.00002 12.6795 2.07026 12.8045 2.19528C12.9296 2.32031 12.9998 2.48988 12.9998 2.66669V9.33335H2.99979V2.66669ZM3.66646 0.666687C3.13602 0.666687 2.62732 0.877401 2.25224 1.25247C1.87717 1.62755 1.66646 2.13625 1.66646 2.66669V10L0.173125 13.982C0.116357 14.1333 0.0970914 14.2961 0.116978 14.4564C0.136865 14.6168 0.195311 14.7699 0.287314 14.9028C0.379318 15.0356 0.502137 15.1441 0.64526 15.2191C0.788383 15.2941 0.947546 15.3333 1.10912 15.3334H14.8898C15.0514 15.3334 15.2107 15.2943 15.3539 15.2194C15.4971 15.1444 15.62 15.0359 15.7121 14.903C15.8042 14.7702 15.8627 14.617 15.8826 14.4566C15.9025 14.2962 15.8832 14.1334 15.8265 13.982L14.3331 10V2.66669C14.3331 2.13625 14.1224 1.62755 13.7473 1.25247C13.3723 0.877401 12.8636 0.666687 12.3331 0.666687H3.66646ZM6.49979 13C6.49979 12.8674 6.55247 12.7402 6.64624 12.6465C6.74001 12.5527 6.86718 12.5 6.99979 12.5H8.99979C9.1324 12.5 9.25958 12.5527 9.35334 12.6465C9.44711 12.7402 9.49979 12.8674 9.49979 13C9.49979 13.1326 9.44711 13.2598 9.35334 13.3536C9.25958 13.4473 9.1324 13.5 8.99979 13.5H6.99979C6.86718 13.5 6.74001 13.4473 6.64624 13.3536C6.55247 13.2598 6.49979 13.1326 6.49979 13ZM9.66646 4.66669C9.66646 5.10871 9.49086 5.53264 9.1783 5.8452C8.86574 6.15776 8.44182 6.33335 7.99979 6.33335C7.55776 6.33335 7.13384 6.15776 6.82128 5.8452C6.50872 5.53264 6.33312 5.10871 6.33312 4.66669C6.33312 4.22466 6.50872 3.80074 6.82128 3.48818C7.13384 3.17561 7.55776 3.00002 7.99979 3.00002C8.44182 3.00002 8.86574 3.17561 9.1783 3.48818C9.49086 3.80074 9.66646 4.22466 9.66646 4.66669ZM5.53646 7.84802C6.23918 7.29701 7.1068 6.99833 7.99979 7.00002C8.92912 7.00002 9.78379 7.31669 10.4631 7.84802C10.6891 8.02469 10.5478 8.35469 10.2611 8.35469H5.73846C5.45179 8.35469 5.31046 8.02469 5.53646 7.84802Z" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+                    <span class="font-inter font-semibold text-[12px] leading-[15px] text-center">Project</span>
+                </a>
+                <a href="#skill-section" data-nav="skill-section" class="relative group/nav h-[50px] flex flex-col items-center py-[9px] hover:py-[7px] gap-[1px] text-white/70 hover:text-white transition-all duration-300 cursor-pointer shrink-0">
+                    <!-- Rectangle 7: เส้นใต้ตอน hover (3px, #A7A7A7, radius 20px) -->
+                    <span aria-hidden="true" class="pointer-events-none absolute left-0 right-0 top-[40px] h-[3px] rounded-[20px] bg-[#A7A7A7] opacity-0 scale-x-50 group-hover/nav:opacity-100 group-hover/nav:scale-x-100 transition-all duration-300"></span>
+                    <svg class="w-[16px] h-[16px] fill-[#E6E6E6]" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.50016 1.5H5.50016C6.61127 1.5 7.16683 2.05556 7.16683 3.16667V13.1667C7.16683 13.6271 7.00416 14.02 6.67883 14.3453C6.3535 14.6707 5.96061 14.8333 5.50016 14.8333H3.50016C3.03972 14.8333 2.64683 14.6707 2.3215 14.3453C1.99616 14.02 1.8335 13.6271 1.8335 13.1667V3.16667C1.8335 2.05556 2.38905 1.5 3.50016 1.5ZM9.48016 3.31333L10.8135 1.98C10.8602 1.93289 10.9142 1.89667 10.9755 1.87133C11.0368 1.846 11.1006 1.83333 11.1668 1.83333C11.2331 1.83333 11.2968 1.846 11.3582 1.87133C11.4195 1.89667 11.4735 1.93289 11.5202 1.98L12.8535 3.31333C12.9006 3.36 12.9368 3.414 12.9622 3.47533C12.9875 3.53667 13.0002 3.60044 13.0002 3.66667C13.0002 3.73289 12.9875 3.79667 12.9622 3.858C12.9368 3.91933 12.9006 3.97333 12.8535 4.02C12.8304 4.04356 12.8053 4.06444 12.7782 4.08267C12.7511 4.10089 12.7222 4.11622 12.6915 4.12867C12.6608 4.14111 12.6295 4.15067 12.5975 4.15733C12.5655 4.164 12.5331 4.16711 12.5002 4.16667C12.4673 4.16667 12.4348 4.16356 12.4028 4.15733C12.3704 4.15067 12.3391 4.14111 12.3088 4.12867C12.2786 4.11622 12.2497 4.10089 12.2222 4.08267C12.1951 4.06444 12.1699 4.04356 12.1468 4.02L11.6668 3.54067V6.126L12.1468 5.64667C12.1699 5.62311 12.1951 5.60222 12.2222 5.584C12.2493 5.56578 12.2782 5.55044 12.3088 5.538C12.3395 5.52556 12.3708 5.516 12.4028 5.50933C12.4348 5.50267 12.4673 5.49956 12.5002 5.5C12.5331 5.50044 12.5655 5.50356 12.5975 5.50933C12.6299 5.516 12.6613 5.52556 12.6915 5.538C12.7217 5.55044 12.7506 5.56578 12.7782 5.584C12.8053 5.60222 12.8304 5.62311 12.8535 5.64667C12.9006 5.69333 12.9368 5.74733 12.9622 5.80867C12.9875 5.87 13.0002 5.93378 13.0002 6C13.0002 6.06622 12.9875 6.13 12.9622 6.19133C12.9368 6.25267 12.9006 6.30667 12.8535 6.35333L11.5202 7.68667C11.4735 7.73378 11.4195 7.77 11.3582 7.79533C11.2968 7.82067 11.2331 7.83333 11.1668 7.83333C11.1006 7.83333 11.0368 7.82067 10.9755 7.79533C10.9142 7.77 10.8602 7.73378 10.8135 7.68667L9.48016 6.35333C9.45661 6.33022 9.43572 6.30511 9.4175 6.278C9.39927 6.25089 9.38394 6.222 9.3715 6.19133C9.35905 6.16067 9.3495 6.12933 9.34283 6.09733C9.33616 6.06533 9.33305 6.03289 9.3335 6C9.33394 5.96711 9.33705 5.93467 9.34283 5.90267C9.3495 5.87022 9.35905 5.83889 9.3715 5.80867C9.38394 5.77844 9.39927 5.74956 9.4175 5.722C9.43572 5.69444 9.45661 5.66933 9.48016 5.64667C9.52683 5.59956 9.58083 5.56333 9.64216 5.538C9.7035 5.51267 9.76727 5.5 9.8335 5.5C9.89972 5.5 9.9635 5.51267 10.0248 5.538C10.0862 5.56333 10.1402 5.59956 10.1868 5.64667L10.6668 6.126V3.54067L10.1868 4.02C10.1402 4.06711 10.0862 4.10333 10.0248 4.12867C9.9635 4.154 9.89972 4.16667 9.8335 4.16667C9.76727 4.16667 9.7035 4.154 9.64216 4.12867C9.58083 4.10333 9.52683 4.06711 9.48016 4.02C9.45661 3.99689 9.43572 3.97178 9.4175 3.94467C9.39927 3.91756 9.38394 3.88867 9.3715 3.858C9.35905 3.82733 9.3495 3.796 9.34283 3.764C9.33616 3.732 9.33305 3.69956 9.3335 3.66667C9.33394 3.63378 9.33705 3.60133 9.34283 3.56933C9.3495 3.53689 9.35905 3.50556 9.3715 3.47533C9.38394 3.44511 9.39927 3.41622 9.4175 3.38867C9.43572 3.36156 9.45661 3.33644 9.48016 3.31333ZM13.8335 10.5C13.8335 9.38889 13.2779 8.83333 12.1668 8.83333H10.1668C9.05572 8.83333 8.50016 9.38889 8.50016 10.5V13.1667C8.50016 13.6271 8.66283 14.02 8.98816 14.3453C9.3135 14.6707 9.70639 14.8333 10.1668 14.8333H12.1668C12.6273 14.8333 13.0202 14.6707 13.3455 14.3453C13.6708 14.02 13.8335 13.6271 13.8335 13.1667V10.5Z" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+                    <span class="font-inter font-semibold text-[12px] leading-[15px] text-center">Skill</span>
+                </a>
+                <a href="#experience-section" data-nav="experience-section" class="relative group/nav h-[50px] flex flex-col items-center py-[9px] hover:py-[7px] gap-[1px] text-white/70 hover:text-white transition-all duration-300 cursor-pointer shrink-0">
+                    <!-- Rectangle 7: เส้นใต้ตอน hover (3px, #A7A7A7, radius 20px) -->
+                    <span aria-hidden="true" class="pointer-events-none absolute left-0 right-0 top-[40px] h-[3px] rounded-[20px] bg-[#A7A7A7] opacity-0 scale-x-50 group-hover/nav:opacity-100 group-hover/nav:scale-x-100 transition-all duration-300"></span>
+                    <svg class="w-[16px] h-[16px] fill-[#E6E6E6]" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.1737 2.45313L5.03308 1.01563C4.77193 0.96967 4.50322 1.02932 4.28604 1.18145C4.06886 1.33358 3.921 1.56574 3.87496 1.82688L2.01558 12.3894C1.99284 12.5188 1.99582 12.6514 2.02435 12.7796C2.05288 12.9079 2.1064 13.0292 2.18186 13.1368C2.25731 13.2443 2.35322 13.336 2.46411 13.4064C2.57499 13.4769 2.69867 13.5248 2.82808 13.5475L10.9687 14.985C11.0982 15.0078 11.2308 15.0049 11.3591 14.9764C11.4875 14.9479 11.6089 14.8944 11.7165 14.819C11.8241 14.7435 11.9158 14.6476 11.9864 14.5366C12.0569 14.4257 12.1048 14.302 12.1275 14.1725L13.9868 3.61C14.0324 3.34877 13.9723 3.08014 13.8198 2.86319C13.6673 2.64624 13.4349 2.49874 13.1737 2.45313ZM8.46871 8.2225C8.4483 8.33817 8.38783 8.44296 8.29789 8.5185C8.20795 8.59404 8.09429 8.6355 7.97683 8.63563C7.94751 8.6356 7.91824 8.63309 7.88933 8.62813L5.29558 8.17C5.17232 8.13968 5.0652 8.06361 4.99595 7.95722C4.9267 7.85083 4.90052 7.72208 4.9227 7.5971C4.94488 7.47211 5.01377 7.36024 5.1154 7.28417C5.21703 7.20811 5.34379 7.17355 5.46996 7.1875L8.06246 7.64313C8.1272 7.65445 8.18907 7.67842 8.24453 7.71368C8.3 7.74894 8.34797 7.79478 8.3857 7.84859C8.42343 7.9024 8.45018 7.96312 8.46443 8.02728C8.47867 8.09144 8.48012 8.15778 8.46871 8.2225ZM11.4062 6.71125C11.3858 6.82681 11.3254 6.93152 11.2356 7.00705C11.1458 7.08257 11.0323 7.12411 10.915 7.12438C10.8854 7.12442 10.8559 7.1217 10.8268 7.11625L5.63933 6.20063C5.50871 6.1775 5.39263 6.10344 5.31662 5.99472C5.24061 5.88601 5.2109 5.75156 5.23402 5.62094C5.25714 5.49032 5.33121 5.37424 5.43992 5.29822C5.54863 5.22221 5.68309 5.1925 5.81371 5.21563L11.0012 6.13188C11.066 6.14313 11.1279 6.16705 11.1835 6.20227C11.239 6.2375 11.2871 6.28333 11.3248 6.33715C11.3626 6.39097 11.3894 6.45171 11.4037 6.51591C11.418 6.5801 11.4195 6.64648 11.4081 6.71125H11.4062ZM11.7531 4.74125C11.7327 4.85692 11.6722 4.96171 11.5823 5.03725C11.4923 5.11279 11.3787 5.15425 11.2612 5.15438C11.2319 5.15432 11.2026 5.15181 11.1737 5.14688L5.98621 4.23063C5.92006 4.22089 5.85653 4.19798 5.79939 4.16327C5.74224 4.12855 5.69265 4.08272 5.65352 4.0285C5.6144 3.97427 5.58656 3.91275 5.57163 3.84757C5.5567 3.7824 5.555 3.71489 5.56662 3.64904C5.57825 3.5832 5.60296 3.52035 5.63929 3.46422C5.67563 3.4081 5.72286 3.35983 5.77818 3.32227C5.8335 3.28472 5.89579 3.25864 5.96137 3.24558C6.02694 3.23252 6.09447 3.23275 6.15996 3.24625L11.3475 4.16188C11.4123 4.17305 11.4743 4.19692 11.5299 4.23212C11.5855 4.26731 11.6336 4.31313 11.6715 4.36696C11.7094 4.42079 11.7362 4.48156 11.7505 4.54579C11.7649 4.61001 11.7664 4.67644 11.755 4.74125H11.7531Z"/></svg>
+                    <span class="font-inter font-semibold text-[12px] leading-[15px] text-center">Experience</span>
+                </a>
+                <a href="#contact-section" data-nav="contact-section" class="relative group/nav h-[50px] flex flex-col items-center py-[9px] hover:py-[7px] gap-[1px] text-white/70 hover:text-white transition-all duration-300 cursor-pointer shrink-0">
+                    <!-- Rectangle 7: เส้นใต้ตอน hover (3px, #A7A7A7, radius 20px) -->
+                    <span aria-hidden="true" class="pointer-events-none absolute left-0 right-0 top-[40px] h-[3px] rounded-[20px] bg-[#A7A7A7] opacity-0 scale-x-50 group-hover/nav:opacity-100 group-hover/nav:scale-x-100 transition-all duration-300"></span>
+                    <svg class="w-[16px] h-[16px] fill-[#E6E6E6]" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.3998 2.40002C1.5173 2.40002 0.799805 3.11752 0.799805 4.00002V12C0.799805 12.8825 1.5173 13.6 2.3998 13.6H13.5998C14.4823 13.6 15.1998 12.8825 15.1998 12V4.00002C15.1998 3.11752 14.4823 2.40002 13.5998 2.40002H2.3998ZM4.3998 8.80002H5.9998C7.1048 8.80002 7.9998 9.69502 7.9998 10.8C7.9998 11.02 7.8198 11.2 7.5998 11.2H2.7998C2.5798 11.2 2.3998 11.02 2.3998 10.8C2.3998 9.69502 3.2948 8.80002 4.3998 8.80002ZM3.7998 6.40002C3.7998 5.62752 4.4273 5.00002 5.1998 5.00002C5.9723 5.00002 6.5998 5.62752 6.5998 6.40002C6.5998 7.17252 5.9723 7.80002 5.1998 7.80002C4.4273 7.80002 3.7998 7.17252 3.7998 6.40002ZM9.7998 5.20002H12.5998C12.9323 5.20002 13.1998 5.46752 13.1998 5.80002C13.1998 6.13252 12.9323 6.40002 12.5998 6.40002H9.7998C9.4673 6.40002 9.1998 6.13252 9.1998 5.80002C9.1998 5.46752 9.4673 5.20002 9.7998 5.20002ZM9.7998 7.60002H12.5998C12.9323 7.60002 13.1998 7.86752 13.1998 8.20002C13.1998 8.53252 12.9323 8.80002 12.5998 8.80002H9.7998C9.4673 8.80002 9.1998 8.53252 9.1998 8.20002C9.1998 7.86752 9.4673 7.60002 9.7998 7.60002Z"/></svg>
+                    <span class="font-inter font-semibold text-[12px] leading-[15px] text-center">Contact</span>
+                </a>
+            </div>
+
+            <!-- Language -->
+            <button type="button" aria-label="Language: English"
+                class="w-[72px] h-[39px] px-[15px] py-[10px] gap-[4px] flex flex-row items-center justify-center bg-[rgba(255,255,255,0.2)] hover:bg-[rgba(0,0,0,0.1)] transition-colors duration-300 rounded-[28px] cursor-pointer shrink-0">
+                <!-- ic:twotone-language (16x16) -->
+                <svg class="w-[16px] h-[16px] shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true"><g transform="translate(-36 -32.5)"><path opacity="0.3" d="M39.3865 37.8333H41.3532C41.5665 37 41.8732 36.2 42.2732 35.46C41.0465 35.88 40.0265 36.7267 39.3865 37.8333ZM40.9998 40.5C40.9998 40.0467 41.0398 39.6067 41.0932 39.1667H38.8398C38.7332 39.5933 38.6665 40.04 38.6665 40.5C38.6665 40.96 38.7332 41.4067 38.8398 41.8333H41.0932C41.0398 41.3933 40.9998 40.9533 40.9998 40.5ZM39.3865 43.1667C40.031 44.28 41.0562 45.1229 42.2732 45.54C41.8711 44.7893 41.5621 43.9923 41.3532 43.1667H39.3865ZM43.9998 35.1933C43.4465 35.9933 43.0132 36.88 42.7265 37.8333H45.2732C44.9865 36.88 44.5532 35.9933 43.9998 35.1933ZM48.6132 37.8333C47.9673 36.7211 46.9426 35.8787 45.7265 35.46C46.1265 36.2 46.4332 37 46.6465 37.8333H48.6132ZM43.9998 45.8067C44.5532 45.0067 44.9865 44.12 45.2732 43.1667H42.7265C43.0132 44.12 43.4465 45.0067 43.9998 45.8067ZM45.7265 45.54C46.9426 45.1213 47.9673 44.2788 48.6132 43.1667H46.6465C46.4375 43.9923 46.1286 44.7893 45.7265 45.54ZM49.1598 39.1667H46.9065C46.9598 39.6067 46.9998 40.0467 46.9998 40.5C46.9998 40.9533 46.9598 41.3933 46.9065 41.8333H49.1598C49.2665 41.4067 49.3332 40.96 49.3332 40.5C49.3332 40.04 49.2665 39.5933 49.1598 39.1667ZM42.4398 39.1667C42.3798 39.6 42.3332 40.0467 42.3332 40.5C42.3332 40.9533 42.3798 41.3933 42.4398 41.8333H45.5598C45.6198 41.3933 45.6665 40.9533 45.6665 40.5C45.6665 40.0467 45.6198 39.6 45.5598 39.1667H42.4398Z" fill="#E6E6E6"/><path d="M43.9935 33.8333C40.3135 33.8333 37.3335 36.82 37.3335 40.5C37.3335 44.18 40.3135 47.1667 43.9935 47.1667C47.6802 47.1667 50.6668 44.18 50.6668 40.5C50.6668 36.82 47.6802 33.8333 43.9935 33.8333ZM48.6135 37.8333H46.6468C46.4379 37.0077 46.1289 36.2107 45.7268 35.46C46.9429 35.8787 47.9676 36.7211 48.6135 37.8333ZM44.0002 35.1933C44.5535 35.9933 44.9868 36.88 45.2735 37.8333H42.7268C43.0135 36.88 43.4468 35.9933 44.0002 35.1933ZM38.8402 41.8333C38.7335 41.4067 38.6668 40.96 38.6668 40.5C38.6668 40.04 38.7335 39.5933 38.8402 39.1667H41.0935C41.0402 39.6067 41.0002 40.0467 41.0002 40.5C41.0002 40.9533 41.0402 41.3933 41.0935 41.8333H38.8402ZM39.3868 43.1667H41.3535C41.5668 44 41.8735 44.8 42.2735 45.54C41.0565 45.1229 40.0313 44.28 39.3868 43.1667ZM41.3535 37.8333H39.3868C40.0313 36.72 41.0565 35.8771 42.2735 35.46C41.8714 36.2107 41.5625 37.0077 41.3535 37.8333ZM44.0002 45.8067C43.4468 45.0067 43.0135 44.12 42.7268 43.1667H45.2735C44.9868 44.12 44.5535 45.0067 44.0002 45.8067ZM45.5602 41.8333H42.4402C42.3802 41.3933 42.3335 40.9533 42.3335 40.5C42.3335 40.0467 42.3802 39.6 42.4402 39.1667H45.5602C45.6202 39.6 45.6668 40.0467 45.6668 40.5C45.6668 40.9533 45.6202 41.3933 45.5602 41.8333ZM45.7268 45.54C46.1268 44.8 46.4335 44 46.6468 43.1667H48.6135C47.9676 44.2788 46.9429 45.1213 45.7268 45.54ZM46.9068 41.8333C46.9602 41.3933 47.0002 40.9533 47.0002 40.5C47.0002 40.0467 46.9602 39.6067 46.9068 39.1667H49.1602C49.2668 39.5933 49.3335 40.04 49.3335 40.5C49.3335 40.96 49.2668 41.4067 49.1602 41.8333H46.9068Z" fill="#E6E6E6"/></g></svg>
+                <!-- Frame 127 / EN -->
+                <span class="w-[22px] h-[19px] font-inter font-semibold text-[16px] leading-[19px] text-center text-white">EN</span>
+            </button>
+        </nav>
+    </header>
 
     <!-- 3. โครงสร้างหลัก แบ่งเป็น 3 Section แบบ Scroll Snap เต็มจอ -->
     <main class="relative w-full z-25">
 
-        <!-- SECTION 1: HERO BLOCK (เพิ่มคลาส animate-on-scroll) -->
+        <!-- SECTION 1: HERO BLOCK -->
         <section id="hero-section" class="section-snap px-4 pt-[70px] pb-6">
             <div
                 class="animate-on-scroll flex flex-col items-center justify-center gap-[12px] sm:gap-[20px] md:gap-[32px] w-full max-w-[1200px] my-auto">
 
-                <!-- Header Text Block (ปรับ gap ให้เล็กลงเพื่อดึง PORTFOLIO ชิดชื่อมากขึ้น) -->
+                <!-- Header Text Block -->
                 <div class="flex flex-col items-center gap-[4px] sm:gap-[8px] md:gap-[12px] w-full">
 
                     <!-- ชื่อ Pornpailin Phimprao -->
@@ -120,7 +225,7 @@
                         </div>
                     </div>
 
-                    <!-- PORTFOLIO (ปรับ mt ด้านบนลบเล็กน้อย ดึงตัวอักษรขยับขึ้นชิดชื่อ) -->
+                    <!-- PORTFOLIO -->
                     <div
                         class="w-full max-w-[300px] sm:max-w-[331px] h-[26px] sm:h-[32px] md:h-[48px] flex flex-row justify-center items-center gap-[4px] sm:gap-[6px] md:gap-[12px] p-0 animate-final-portfolio shrink-0 mt-0 sm:-mt-1 md:-mt-2">
                         <span
@@ -161,16 +266,16 @@
                     </div>
 
                     <a href="#about-section" id="see-more-btn"
-                        class="relative w-[150px] sm:w-[165px] md:w-[178px] h-[38px] sm:h-[41px] md:h-[44px] cursor-pointer group shrink-0 rounded-[33px] overflow-hidden border border-white/10 shadow-lg isolation-isolate animate-btn-entrance inline-block">
+                        class="relative w-[178px] h-[44px] cursor-pointer group shrink-0 rounded-[15px] overflow-hidden border border-white/10 shadow-lg isolation-isolate animate-btn-entrance inline-block">
                         <div
-                            class="absolute w-[75px] h-[46px] left-[calc(50%-75px/2)] bottom-0 translate-y-full bg-[#323232] rounded-[33px] -z-10 transition-all duration-600 ease-out group-hover:w-full group-hover:h-full group-hover:translate-y-0 group-hover:left-0">
+                            class="absolute w-[75px] h-[46px] left-[calc(50%-75px/2-0.5px)] top-[calc(50%-46px/2+47px)] bg-[#222222] rounded-[15px] -z-10 transition-all duration-600 ease-out group-hover:w-full group-hover:h-full group-hover:top-0 group-hover:left-0">
                         </div>
                         <div
-                            class="w-full h-full bg-[rgba(107,107,107,0.2)] group-hover:bg-[rgba(127,127,127,0.1)] flex flex-row justify-center items-center px-[20px] sm:px-[26px] md:px-[33px] py-[6px] sm:py-[8px] md:py-[10px] gap-[8px] sm:gap-[9px] md:gap-[10px] backdrop-blur-md relative z-10 transition-all duration-500 group-hover:justify-between group-hover:px-[20px]">
+                            class="w-full h-full bg-[rgba(107,107,107,0.2)] group-hover:bg-[rgba(127,127,127,0.1)] flex flex-row justify-center items-center px-[33px] py-[10px] gap-[10px] backdrop-blur-md relative z-10 transition-all duration-500 group-hover:justify-between group-hover:px-[20px]">
                             <span
-                                class="font-inter font-medium text-[13px] sm:text-[15px] md:text-[20px] leading-[24px] text-center text-[#E3E3E3] whitespace-nowrap shrink-0">Get Started</span>
+                                class="w-[112px] h-[24px] font-inter font-medium text-[20px] leading-[24px] text-center text-[#E3E3E3] whitespace-nowrap shrink-0">Get Started</span>
                             <div
-                                class="w-[16px] sm:w-[18px] md:h-[24px] hidden group-hover:flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20 shrink-0">
+                                class="w-[18px] h-[24px] hidden group-hover:flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20 shrink-0">
                                 <svg class="w-full h-full fill-[#FFFFFF]" viewBox="0 0 24 24">
                                     <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" />
                                 </svg>
@@ -223,7 +328,7 @@
                                 <li><strong class="font-bold text-white">Contact:</strong> <a
                                         href="mailto:pornpailin.phim@gmail.com"
                                         class="underline hover:opacity-80 font-bold text-white">pornpailin.phim@gmail.com</a>
-                                    | <strong class="font-bold text-white">+(66) 92-506 0596</strong></li>
+                                    | <strong class="font-bold text-white">+(66) 62-932 4735</strong></li>
                             </ul>
                         </div>
                     </div>
@@ -233,16 +338,16 @@
                         class="flex flex-row flex-wrap justify-start items-center gap-[10px] md:gap-[12px] pt-2 w-full">
                         <a href="https://drive.google.com/drive/folders/1xRkjTbXJMvNtfBOeDtUH0VAHykWYH9oq?usp=sharing"
                             target="_blank" rel="noopener noreferrer"
-                            class="relative flex-1 sm:flex-none sm:w-[147px] h-[38px] sm:h-[40px] md:h-[44px] cursor-pointer group shrink-0 rounded-[33px] overflow-hidden border border-white/10 shadow-lg isolation-isolate inline-block text-center">
+                            class="relative w-[178px] h-[44px] cursor-pointer group shrink-0 rounded-[15px] overflow-hidden border border-white/10 shadow-lg isolation-isolate inline-block text-center">
                             <div
-                                class="absolute w-[75px] h-[46px] left-[calc(50%-75px/2)] bottom-0 translate-y-full bg-[#323232] rounded-[33px] -z-10 transition-all duration-600 ease-out group-hover:w-full group-hover:h-full group-hover:translate-y-0 group-hover:left-0">
+                                class="absolute w-[75px] h-[46px] left-[calc(50%-75px/2-0.5px)] top-[calc(50%-46px/2+47px)] bg-[#222222] rounded-[15px] -z-10 transition-all duration-600 ease-out group-hover:w-full group-hover:h-full group-hover:top-0 group-hover:left-0">
                             </div>
                             <div
-                                class="w-full h-full bg-[rgba(107,107,107,0.2)] group-hover:bg-[rgba(127,127,127,0.1)] flex flex-row justify-center items-center px-[10px] sm:px-[16px] md:px-[20px] py-[6px] sm:py-[8px] md:py-[10px] gap-[6px] sm:gap-[8px] md:gap-[10px] backdrop-blur-md relative z-10 transition-all duration-500 group-hover:justify-between group-hover:px-[16px]">
+                                class="w-full h-full bg-[rgba(107,107,107,0.2)] group-hover:bg-[rgba(127,127,127,0.1)] flex flex-row justify-center items-center px-[33px] py-[10px] gap-[10px] backdrop-blur-md relative z-10 transition-all duration-500 group-hover:justify-between group-hover:px-[20px]">
                                 <span
-                                    class="font-inter font-medium text-[14px] sm:text-[17px] md:text-[20px] leading-[24px] text-center text-[#E3E3E3] whitespace-nowrap shrink-0">Resume</span>
+                                    class="h-[24px] font-inter font-medium text-[20px] leading-[24px] text-center text-[#E3E3E3] whitespace-nowrap shrink-0">Resume</span>
                                 <div
-                                    class="w-[16px] sm:w-[20px] md:w-[24px] h-[16px] sm:h-[20px] md:h-[24px] hidden group-hover:flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20 shrink-0">
+                                    class="w-[18px] h-[24px] hidden group-hover:flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20 shrink-0">
                                     <svg class="w-full h-full fill-[#FFFFFF]" viewBox="0 0 24 24">
                                         <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z" />
                                     </svg>
@@ -306,6 +411,68 @@
 
     </main>
 
+    <!-- Details Card Overlay: Portfolio (1200x770, padding 30px 36px 30px 100px on desktop, gap 16px) -->
+    <div id="project-detail-modal"
+        class="overlay-backdrop fixed inset-0 z-[100] hidden items-center justify-center bg-[#000000]/75 p-3 sm:p-6">
+        
+        <div class="overlay-panel relative w-full max-w-[1200px] h-[88vh] max-h-[770px] bg-[rgba(217,217,217,0.2)] backdrop-blur-xl border border-white/20 rounded-[21px] pt-[30px] pb-[30px] pl-5 pr-5 sm:pl-[36px] sm:pr-[36px] lg:pl-[100px] flex flex-col items-start gap-[16px] shadow-2xl overflow-hidden">
+
+            <!-- Frame 61: Back Button (ปิด Details) + Project Title -->
+            <div class="flex flex-row items-center p-0 gap-[16px] h-[29px] shrink-0">
+                <button type="button" onclick="closeProjectModal()"
+                    class="w-[24px] h-[24px] relative flex items-center justify-center cursor-pointer hover:opacity-75 transition-opacity shrink-0"
+                    aria-label="Back to close details">
+                    <!-- bx:arrow-back -->
+                    <svg class="w-[24px] h-[24px] fill-[#E6E6E6]" viewBox="0 0 24 24">
+                        <path d="M21 11H6.414l5.293-5.293-1.414-1.414L2.586 12l7.707 7.707 1.414-1.414L6.414 13H21z"/>
+                    </svg>
+                </button>
+                <h3 id="modal-project-title"
+                    class="h-[29px] font-inter font-medium text-[24px] leading-[29px] text-justify text-white m-0 whitespace-nowrap">
+                </h3>
+            </div>
+
+            <!-- Frame 67: Scrollable Details Content (1000px) + Scroll to top button (Frame 64, gap 32px) -->
+            <div class="w-full max-w-[1064px] flex-1 min-h-0 flex flex-row items-end p-0 gap-[12px] sm:gap-[32px] relative">
+
+                <!-- Frame 66 / Details: Scrollable Area (max-w 1000px, flex-col, gap 16px) -->
+                <div id="modal-details-scroll"
+                    class="details-scroll w-[calc(100%+6px)] max-w-[1006px] -mr-[6px] h-full overflow-y-scroll p-0 flex flex-col items-start gap-[16px]">
+                    
+                    <!-- portfolio project-picture / Rectangle 5 (1000x581 ratio, rounded-[18px]) -->
+                    <div class="w-full max-w-[1000px] aspect-[1000/581] max-h-[581px] rounded-[18px] overflow-hidden bg-black/40 shrink-0">
+                        <img id="modal-project-img" src="" alt="" class="w-full h-full object-cover rounded-[18px]">
+                    </div>
+
+                    <!-- Description (Inter 500, 20px, line-height 24px, letter-spacing -0.05em, text-justify, #E6E6E6) -->
+                    <p id="modal-project-desc"
+                        class="w-full max-w-[1000px] font-inter font-medium text-[16px] sm:text-[20px] leading-[22px] sm:leading-[24px] text-justify tracking-[-0.05em] text-[#E6E6E6] shrink-0 m-0">
+                    </p>
+
+                    <!-- Frame 39: Action Buttons (gap: 8px, height: 34px) -->
+                    <div id="modal-project-links"
+                        class="flex flex-row flex-wrap items-start p-0 gap-[8px] min-h-[34px] shrink-0"></div>
+
+                    <!-- Dynamic E2E Process, User Flow, Wireframe (Low-Fidelity) / Frame 62 Sections -->
+                    <div id="modal-project-sections" class="w-full max-w-[1000px] flex flex-col items-start p-0 gap-[16px]"></div>
+
+                </div>
+
+                <!-- Frame 64: Scroll to Top Button (32x32, padding 6px 7px, rounded-[16px], bg rgba(217,217,217,0.2)) -->
+                <button type="button" onclick="scrollModalToTop()"
+                    title="Back to top"
+                    class="w-[32px] h-[32px] px-[7px] py-[6px] rounded-[16px] bg-[rgba(217,217,217,0.2)] hover:bg-[rgba(217,217,217,0.35)] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                    aria-label="Scroll to top">
+                    <!-- Frame 63 / Vector (18x20, border 2px solid #D0D0D0) -->
+                    <svg class="w-[18px] h-[20px] stroke-[#D0D0D0]" fill="none" stroke-width="2" viewBox="0 0 18 20">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V3m0 0L3 9m6-6l6 6"/>
+                    </svg>
+                </button>
+
+            </div>
+        </div>
+    </div>
+
     <!-- JavaScript ควบคุมการทำงานและการ์ด Project และ Animation สลับหน้าจอ -->
     <script>
         document.getElementById('see-more-btn')?.addEventListener('click', function (e) {
@@ -314,6 +481,15 @@
             if (targetSection) {
                 targetSection.scrollIntoView({ behavior: 'smooth' });
             }
+        });
+
+        // Nav bar: เลื่อนไปยัง Section (ถ้ามี) แบบนุ่มนวล
+        document.querySelectorAll('a[data-nav]').forEach(a => {
+            a.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.getElementById(this.dataset.nav);
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
         });
 
         window.addEventListener('pageshow', function (event) {
@@ -334,7 +510,7 @@
         const observerOptions = {
             root: null,
             rootMargin: '0px',
-            threshold: 0.5 // ทำงานเมื่อเนื้อหาแสดงผลขึ้นมาในจอเกิน 50%
+            threshold: 0.5
         };
 
         const observer = new IntersectionObserver((entries, observer) => {
@@ -343,7 +519,7 @@
                 if (entry.isIntersecting) {
                     if (animTarget) animTarget.classList.add('active');
                 } else {
-                    if (animTarget) animTarget.classList.remove('active'); // ให้เล่นอนิมิชันซ้ำได้เวลาเลื่อนกลับไปมา
+                    if (animTarget) animTarget.classList.remove('active');
                 }
             });
         }, observerOptions);
@@ -353,7 +529,7 @@
         });
 
         // -------------------------------------------------------------
-        // ระบบ Interactive Carousel สำหรับโปรเจกต์ทั้ง 6 ใบ
+        // ระบบ Interactive Carousel และ Details สำหรับโปรเจกต์ทั้ง 6 ใบ
         // -------------------------------------------------------------
         const projectsData = [
             {
@@ -368,7 +544,25 @@
                 ],
                 desc: "Designed for a UX/UI designer job application, featuring a dynamic mesh gradient animation background and liquid glass effects for buttons and cards.",
                 figmaUrl: "https://www.figma.com/proto/ZZZ7Cb8B07TF0UJeUwdWxW/Portfolio?node-id=2-958&t=3bbMKL7opdVwHYMc-8&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=2%3A958&hide-ui=1",
-                githubUrl: "https://github.com/ployba5557/portfolio"
+                githubUrl: "https://github.com/ployba5557/portfolio",
+                detailSections: [
+                    { heading: "E2E Process", type: "title" },
+                    { heading: "User Flow", type: "title" },
+                    {
+                        type: "image",
+                        img: "img/project/portfolio/user_flow.png",
+                        fallbackImg: "img/project/portfolio/portfolio_card.png",
+                        alt: "User Flow",
+                        frameClass: "w-full max-w-[1000px]"
+                    },
+                    { heading: "Wireframe (Low-Fidelity)", type: "title" },
+                    {
+                        type: "frame",
+                        img: "img/project/portfolio/wireframe.png",
+                        fallbackImg: "img/project/portfolio/portfolio_card.png",
+                        alt: "Wireframe (Low-Fidelity)"
+                    }
+                ]
             },
             {
                 title: "PM Project",
@@ -379,7 +573,24 @@
                     { name: "Prototype", bg: "rgba(28, 188, 255, 0.2)" }
                 ],
                 desc: "Designed to streamline intern management and work tracking, developed based on key requirements and data collected from PM and HR teams.",
-                figmaUrl: "https://www.figma.com/proto/Og8Wcp34kM7jYC2ABDECjc/PM-Project?node-id=18-2018&t=yTGhnL9THrOhFFlK-8&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&hide-ui=1"
+                figmaUrl: "https://www.figma.com/proto/Og8Wcp34kM7jYC2ABDECjc/PM-Project?node-id=18-2018&t=yTGhnL9THrOhFFlK-8&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&hide-ui=1",
+                detailSections: [
+                    { heading: "E2E Process", type: "title" },
+                    { heading: "User Flow", type: "title" },
+                    {
+                        type: "image",
+                        img: "img/project/pm_project/user_flow.png",
+                        fallbackImg: "img/project/pm_project/pm_project_card.png",
+                        alt: "User Flow"
+                    },
+                    { heading: "Wireframe (Low-Fidelity)", type: "title" },
+                    {
+                        type: "frame",
+                        img: "img/project/pm_project/wireframe.png",
+                        fallbackImg: "img/project/pm_project/pm_project_card.png",
+                        alt: "Wireframe (Low-Fidelity)"
+                    }
+                ]
             },
             {
                 title: "Broker Ranking",
@@ -390,7 +601,24 @@
                     { name: "Prototype", bg: "rgba(28, 188, 255, 0.2)" }
                 ],
                 desc: "Designed a feature to compare data and interactive charts of top 30 competitor brokers across weekly, monthly, 3-months, 1-year, and yearly intervals.",
-                figmaUrl: "https://www.figma.com/proto/3gDeAgLQ6cGYrkyWB0s7Ry/Broker-Ranking?node-id=18-4667&t=diaVWGAS2NILmyZa-8&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=18%3A4667&hide-ui=1"
+                figmaUrl: "https://www.figma.com/proto/3gDeAgLQ6cGYrkyWB0s7Ry/Broker-Ranking?node-id=18-4667&t=diaVWGAS2NILmyZa-8&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=18%3A4667&hide-ui=1",
+                detailSections: [
+                    { heading: "E2E Process", type: "title" },
+                    { heading: "User Flow", type: "title" },
+                    {
+                        type: "image",
+                        img: "img/project/broker_ranking/user_flow.png",
+                        fallbackImg: "img/project/broker_ranking/broker_ranking_card.png",
+                        alt: "User Flow"
+                    },
+                    { heading: "Wireframe (Low-Fidelity)", type: "title" },
+                    {
+                        type: "frame",
+                        img: "img/project/broker_ranking/wireframe.png",
+                        fallbackImg: "img/project/broker_ranking/broker_ranking_card.png",
+                        alt: "Wireframe (Low-Fidelity)"
+                    }
+                ]
             },
             {
                 title: "Settrade Open API",
@@ -401,7 +629,24 @@
                     { name: "Prototype", bg: "rgba(28, 188, 255, 0.2)" }
                 ],
                 desc: "Designed a comprehensive authentication and security system, covering user login, registration, password recovery, profile management, and account security settings.",
-                figmaUrl: "https://www.figma.com/design/UzZtgB4Ex0Yv1xgHcGE9oi/Settrade-Open-API?node-id=0-1&t=sAOFV4uyRxXRjVmI-1"
+                figmaUrl: "https://www.figma.com/design/UzZtgB4Ex0Yv1xgHcGE9oi/Settrade-Open-API?node-id=0-1&t=sAOFV4uyRxXRjVmI-1",
+                detailSections: [
+                    { heading: "E2E Process", type: "title" },
+                    { heading: "User Flow", type: "title" },
+                    {
+                        type: "image",
+                        img: "img/project/settrade_openapi/user_flow.png",
+                        fallbackImg: "img/project/settrade_openapi/settrade_card.png",
+                        alt: "User Flow"
+                    },
+                    { heading: "Wireframe (Low-Fidelity)", type: "title" },
+                    {
+                        type: "frame",
+                        img: "img/project/settrade_openapi/wireframe.png",
+                        fallbackImg: "img/project/settrade_openapi/settrade_card.png",
+                        alt: "Wireframe (Low-Fidelity)"
+                    }
+                ]
             },
             {
                 title: "CSC.KU Farming Game",
@@ -414,7 +659,24 @@
                 ],
                 desc: "Developed as part of a Bachelor’s thesis, this exploration game lets players take on the role of a student to explore Kasetsart University Chalermphrakiat Sakon Nakhon Province Campus and complete interactive campus quests.",
                 itchUrl: "https://ployba5557.itch.io/cscku-farming-game",
-                githubUrl: "https://github.com/ployba5557/FarmingGame"
+                githubUrl: "https://github.com/ployba5557/FarmingGame",
+                detailSections: [
+                    { heading: "E2E Process", type: "title" },
+                    { heading: "User Flow", type: "title" },
+                    {
+                        type: "image",
+                        img: "img/project/farming_game/user_flow.png",
+                        fallbackImg: "img/project/farming_game/farming_game_card.png",
+                        alt: "User Flow"
+                    },
+                    { heading: "Wireframe (Low-Fidelity)", type: "title" },
+                    {
+                        type: "frame",
+                        img: "img/project/farming_game/wireframe.png",
+                        fallbackImg: "img/project/farming_game/farming_game_card.png",
+                        alt: "Wireframe (Low-Fidelity)"
+                    }
+                ]
             },
             {
                 title: "Necinema",
@@ -425,11 +687,180 @@
                     { name: "Prototype", bg: "rgba(28, 188, 255, 0.2)" }
                 ],
                 desc: "Developed as part of a Software Engineering course to practice defining software standards, selecting appropriate development tools, and creating comprehensive product documentation.",
-                figmaUrl: "https://www.figma.com/proto/S3toknpn7KCAtlITgLCvii/Necinema?node-id=1-687&t=rsQkqeioM9z0PGrK-8&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&hide-ui=1"
+                figmaUrl: "https://www.figma.com/proto/S3toknpn7KCAtlITgLCvii/Necinema?node-id=1-687&t=rsQkqeioM9z0PGrK-8&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&hide-ui=1",
+                detailSections: [
+                    { heading: "E2E Process", type: "title" },
+                    { heading: "User Flow", type: "title" },
+                    {
+                        type: "image",
+                        img: "img/project/necinema/user_flow.png",
+                        fallbackImg: "img/project/necinema/necinema_card.png",
+                        alt: "User Flow"
+                    },
+                    { heading: "Wireframe (Low-Fidelity)", type: "title" },
+                    {
+                        type: "frame",
+                        img: "img/project/necinema/wireframe.png",
+                        fallbackImg: "img/project/necinema/necinema_card.png",
+                        alt: "Wireframe (Low-Fidelity)"
+                    }
+                ]
             }
         ];
 
         let currentIndex = 0;
+        let modalCloseTimeout = null;
+
+        function lockBackgroundScroll() {
+            document.body.classList.add('modal-open');
+            const viewport = document.querySelector('.viewport-container');
+            if (viewport) viewport.scrollLeft = 0;
+            window.scrollTo(window.scrollX, window.scrollY);
+        }
+
+        function unlockBackgroundScroll() {
+            document.body.classList.remove('modal-open');
+        }
+
+        // กันไม่ให้การเลื่อนนอกพื้นที่ #modal-details-scroll ส่งผลกับหน้าด้านหลัง
+        const projectModalEl = document.getElementById('project-detail-modal');
+        const detailsScrollEl = document.getElementById('modal-details-scroll');
+
+        function handleModalOutsideScroll(e) {
+            if (!projectModalEl || projectModalEl.classList.contains('hidden')) return;
+            const isInsideScrollArea = detailsScrollEl && detailsScrollEl.contains(e.target);
+            if (!isInsideScrollArea) {
+                e.preventDefault();
+            }
+        }
+
+        projectModalEl?.addEventListener('wheel', handleModalOutsideScroll, { passive: false });
+        projectModalEl?.addEventListener('touchmove', handleModalOutsideScroll, { passive: false });
+
+        function buildDetailActionButton({ href, label, iconSvg, widthClass }) {
+            return `
+                <a href="${href}" target="_blank" rel="noopener noreferrer"
+                    class="relative ${widthClass} h-[34px] px-[20px] py-[5px] gap-[2px] rounded-[10px] bg-[rgba(107,107,107,0.2)] flex flex-row justify-center items-center overflow-hidden isolation-isolate cursor-pointer group/detailbtn shrink-0">
+                    <!-- Ellipse 2 -->
+                    <span aria-hidden="true"
+                        class="pointer-events-none absolute w-[75px] h-[46px] left-[calc(50%-75px/2-0.5px)] top-[calc(50%-46px/2+47px)] bg-[#222222] rounded-full z-0 transition-all duration-500 ease-out group-hover/detailbtn:w-[220px] group-hover/detailbtn:h-[140px] group-hover/detailbtn:top-[calc(50%-70px)] group-hover/detailbtn:left-[calc(50%-110px)]"></span>
+                    <!-- Label -->
+                    <span
+                        class="relative z-[1] font-inter font-medium text-[20px] leading-[24px] text-center text-[#E3E3E3] whitespace-nowrap shrink-0">${label}</span>
+                    <!-- Icon (24px x 24px, z-index: 2) -->
+                    <span
+                        class="relative z-[2] w-[24px] h-[24px] flex items-center justify-center shrink-0">${iconSvg}</span>
+                </a>
+            `;
+        }
+
+        function openProjectModal(index) {
+            const project = projectsData[index];
+            if (!project) return;
+
+            if (modalCloseTimeout) {
+                clearTimeout(modalCloseTimeout);
+                modalCloseTimeout = null;
+            }
+
+            lockBackgroundScroll();
+
+            const modal = document.getElementById('project-detail-modal');
+            const scrollContainer = document.getElementById('modal-details-scroll');
+            document.getElementById('modal-project-title').textContent = project.title;
+
+            const modalImg = document.getElementById('modal-project-img');
+            modalImg.src = project.img;
+            modalImg.onerror = () => { modalImg.src = project.fallbackImg; };
+            modalImg.alt = project.title;
+
+            document.getElementById('modal-project-desc').textContent = project.desc;
+
+            // Frame 39: Action Buttons matching Figma CSS spec
+            const externalIcon = `<svg class="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4M15 3h6v6M21 3l-9 9"/></svg>`;
+            const githubIcon = `<svg class="w-[24px] h-[24px] fill-[#FFFFFF]" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>`;
+
+            let linksHtml = '';
+            if (project.figmaUrl) {
+                linksHtml += buildDetailActionButton({
+                    href: project.figmaUrl,
+                    label: "Open in Figma",
+                    iconSvg: externalIcon,
+                    widthClass: "w-[200px]"
+                });
+            }
+            if (project.itchUrl) {
+                linksHtml += buildDetailActionButton({
+                    href: project.itchUrl,
+                    label: "Open in itch.io",
+                    iconSvg: externalIcon,
+                    widthClass: "w-[200px]"
+                });
+            }
+            if (project.githubUrl) {
+                linksHtml += buildDetailActionButton({
+                    href: project.githubUrl,
+                    label: "GitHub",
+                    iconSvg: githubIcon,
+                    widthClass: "w-[134px]"
+                });
+            }
+            document.getElementById('modal-project-links').innerHTML = linksHtml;
+
+            // Render E2E Process, User Flow, Wireframe (Low-Fidelity) / Frame 62 sections
+            const sectionsContainer = document.getElementById('modal-project-sections');
+            sectionsContainer.innerHTML = (project.detailSections || []).map(sec => {
+                if (sec.type === 'title') {
+                    return `<h4 class="font-inter font-medium text-[20px] leading-[24px] text-justify tracking-[-0.05em] text-white shrink-0 m-0">${sec.heading}</h4>`;
+                }
+                if (sec.type === 'frame') {
+                    return `
+                        <div class="w-full max-w-[1000px] shrink-0">
+                            <img src="${sec.img}" onerror="this.src='${sec.fallbackImg}'" alt="${sec.alt || 'Wireframe'}" class="w-full h-auto object-contain block">
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="w-full max-w-[1000px] shrink-0">
+                        <img src="${sec.img}" onerror="this.src='${sec.fallbackImg}'" alt="${sec.alt || 'Process Diagram'}" class="w-full h-auto object-contain block">
+                    </div>
+                `;
+            }).join('');
+
+            if (scrollContainer) scrollContainer.scrollTop = 0;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    modal.classList.add('is-open');
+                });
+            });
+        }
+
+        function scrollModalToTop() {
+            const scrollContainer = document.getElementById('modal-details-scroll');
+            if (scrollContainer) {
+                scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function closeProjectModal() {
+            const modal = document.getElementById('project-detail-modal');
+            if (!modal || modal.classList.contains('hidden')) return;
+
+            modal.classList.remove('is-open');
+            if (modalCloseTimeout) clearTimeout(modalCloseTimeout);
+            modalCloseTimeout = setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                unlockBackgroundScroll();
+            }, 300);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeProjectModal();
+        });
 
         function renderCarousel() {
             const track = document.getElementById('carousel-track');
@@ -451,18 +882,18 @@
                 const baseClasses = "absolute transition-all duration-500 ease-in-out backdrop-blur-md border border-white/20 bg-[#d9d9d9]/20 flex flex-col justify-between";
 
                 if (isMain) {
-                    card.className = `${baseClasses} z-30 w-[275px] sm:w-[360px] md:w-[420px] h-[460px] sm:h-[480px] md:h-[500px] p-[16px] sm:p-[24px] md:p-[28px] rounded-[24px] sm:rounded-[40px] shadow-2xl scale-100 opacity-100 translate-x-0 group/card`;
+                    card.className = `${baseClasses} z-30 w-[275px] sm:w-[360px] md:w-[420px] h-[460px] sm:h-[480px] md:h-[500px] p-[16px] sm:p-[24px] md:p-[28px] rounded-[24px] sm:rounded-[50px] shadow-2xl scale-100 opacity-100 translate-x-0 group/card`;
                 } else if (offset === -1) {
-                    card.className = `${baseClasses} z-10 hidden md:flex w-[261px] h-[410px] p-[16px] rounded-[30px] shadow-lg scale-90 opacity-50 -translate-x-[260px] lg:-translate-x-[320px] cursor-pointer`;
+                    card.className = `${baseClasses} z-10 hidden md:flex w-[261px] h-[410px] p-[16px] rounded-[31px] shadow-lg scale-90 opacity-50 -translate-x-[260px] lg:-translate-x-[320px] cursor-pointer`;
                     card.onclick = () => { currentIndex = index; renderCarousel(); };
                 } else if (offset === 1) {
-                    card.className = `${baseClasses} z-10 hidden md:flex w-[261px] h-[410px] p-[16px] rounded-[30px] shadow-lg scale-90 opacity-50 translate-x-[260px] lg:translate-x-[320px] cursor-pointer`;
+                    card.className = `${baseClasses} z-10 hidden md:flex w-[261px] h-[410px] p-[16px] rounded-[31px] shadow-lg scale-90 opacity-50 translate-x-[260px] lg:translate-x-[320px] cursor-pointer`;
                     card.onclick = () => { currentIndex = index; renderCarousel(); };
                 }
 
                 const tagsHTML = project.tags.map(t => {
                     const tagClass = isMain
-                        ? "px-[8px] py-[2px] sm:px-[10px] sm:py-[3px] rounded-[6px] text-[10px] sm:text-[13px] text-white/80 font-inter leading-none"
+                        ? "px-[8px] py-[2px] sm:px-[10px] sm:py-[3px] rounded-[7px] text-[10px] sm:text-[13px] text-white/80 font-inter leading-none"
                         : "px-[6px] py-[1px] rounded-[5px] text-[10px] text-white/80 font-inter leading-none";
                     return `<span class="${tagClass}" style="background: ${t.bg}">${t.name}</span>`;
                 }).join('');
@@ -471,7 +902,7 @@
 
                 if (isMain) {
                     if (project.figmaUrl) {
-                        buttonsHTML += `<a href="${project.figmaUrl}" target="_blank" rel="noopener noreferrer" class="relative flex-1 sm:flex-none sm:w-[180px] h-[32px] sm:h-[36px] cursor-pointer group/btn shrink-0 rounded-[14px] sm:rounded-[16px] overflow-hidden border border-white/10 shadow-lg isolation-isolate inline-block text-center">
+                        buttonsHTML += `<a href="${project.figmaUrl}" target="_blank" rel="noopener noreferrer" class="relative flex-1 sm:flex-none sm:w-[180px] h-[32px] sm:h-[36px] cursor-pointer group/btn shrink-0 rounded-[10px] overflow-hidden border border-white/10 shadow-lg isolation-isolate inline-block text-center">
                             <div class="absolute w-[75px] h-[46px] left-[calc(50%-75px/2)] bottom-0 translate-y-full bg-[#222222] rounded-[33px] -z-10 transition-all duration-600 ease-out group-hover/btn:w-full group-hover/btn:h-full group-hover/btn:translate-y-0 group-hover/btn:left-0"></div>
                             <div class="w-full h-full bg-[rgba(107,107,107,0.2)] group-hover/btn:bg-[rgba(127,127,127,0.1)] flex flex-row justify-center items-center px-[6px] sm:px-[10px] py-[2px] sm:py-[4px] gap-[3px] sm:gap-[4px] backdrop-blur-md relative z-10 transition-all duration-500">
                                 <span class="font-inter font-medium text-[12px] sm:text-[15px] leading-none text-center text-[#E3E3E3] whitespace-nowrap shrink-0">Open in Figma</span>
@@ -482,7 +913,7 @@
                         </a>`;
                     }
                     if (project.itchUrl) {
-                        buttonsHTML += `<a href="${project.itchUrl}" target="_blank" rel="noopener noreferrer" class="relative flex-1 sm:flex-none sm:w-[180px] h-[32px] sm:h-[36px] cursor-pointer group/btn shrink-0 rounded-[14px] sm:rounded-[16px] overflow-hidden border border-white/10 shadow-lg isolation-isolate inline-block text-center">
+                        buttonsHTML += `<a href="${project.itchUrl}" target="_blank" rel="noopener noreferrer" class="relative flex-1 sm:flex-none sm:w-[180px] h-[32px] sm:h-[36px] cursor-pointer group/btn shrink-0 rounded-[10px] overflow-hidden border border-white/10 shadow-lg isolation-isolate inline-block text-center">
                             <div class="absolute w-[75px] h-[46px] left-[calc(50%-75px/2)] bottom-0 translate-y-full bg-[#222222] rounded-[33px] -z-10 transition-all duration-600 ease-out group-hover/btn:w-full group-hover/btn:h-full group-hover/btn:translate-y-0 group-hover/btn:left-0"></div>
                             <div class="w-full h-full bg-[rgba(107,107,107,0.2)] group-hover/btn:bg-[rgba(127,127,127,0.1)] flex flex-row justify-center items-center px-[6px] sm:px-[10px] py-[2px] sm:py-[4px] gap-[3px] sm:gap-[4px] backdrop-blur-md relative z-10 transition-all duration-500">
                                 <span class="font-inter font-medium text-[12px] sm:text-[15px] leading-none text-center text-[#E3E3E3] whitespace-nowrap shrink-0">Open in itch.io</span>
@@ -493,7 +924,7 @@
                         </a>`;
                     }
                     if (project.githubUrl) {
-                        buttonsHTML += `<a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="relative flex-1 sm:flex-none sm:w-[120px] h-[32px] sm:h-[36px] cursor-pointer group/btn shrink-0 rounded-[14px] sm:rounded-[16px] overflow-hidden border border-white/10 shadow-lg isolation-isolate inline-block text-center">
+                        buttonsHTML += `<a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="relative flex-1 sm:flex-none sm:w-[120px] h-[32px] sm:h-[36px] cursor-pointer group/btn shrink-0 rounded-[10px] overflow-hidden border border-white/10 shadow-lg isolation-isolate inline-block text-center">
                             <div class="absolute w-[75px] h-[46px] left-[calc(50%-75px/2)] bottom-0 translate-y-full bg-[#222222] rounded-[33px] -z-10 transition-all duration-600 ease-out group-hover/btn:w-full group-hover/btn:h-full group-hover/btn:translate-y-0 group-hover/btn:left-0"></div>
                             <div class="w-full h-full bg-[rgba(107,107,107,0.2)] group-hover/btn:bg-[rgba(127,127,127,0.1)] flex flex-row justify-center items-center px-[6px] sm:px-[10px] py-[2px] sm:py-[4px] gap-[3px] sm:gap-[4px] backdrop-blur-md relative z-10 transition-all duration-500">
                                 <span class="font-inter font-medium text-[12px] sm:text-[15px] leading-none text-center text-[#E3E3E3] whitespace-nowrap shrink-0">GitHub</span>
@@ -506,7 +937,7 @@
                 } else {
                     if (project.figmaUrl || project.itchUrl) {
                         const btnText = project.itchUrl ? "Open in itch.io" : "Open in Figma";
-                        buttonsHTML += `<a href="javascript:void(0);" class="flex flex-row justify-center items-center px-[10px] py-[5px] gap-[2px] h-[22px] bg-[rgba(107,107,107,0.2)] rounded-[18px] shrink-0 pointer-events-none">
+                        buttonsHTML += `<a href="javascript:void(0);" class="flex flex-row justify-center items-center px-[10px] py-[5px] gap-[2px] h-[22px] bg-[rgba(107,107,107,0.2)] rounded-[7px] shrink-0 pointer-events-none">
                             <span class="font-inter font-medium text-[10px] leading-[12px] text-center text-[#E3E3E3] whitespace-nowrap">${btnText}</span>
                             <div class="w-[10px] h-[10px] flex items-center justify-center shrink-0">
                                 <svg class="w-full h-full fill-[#FFFFFF]" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
@@ -514,7 +945,7 @@
                         </a>`;
                     }
                     if (project.githubUrl) {
-                        buttonsHTML += `<a href="javascript:void(0);" class="flex flex-row justify-center items-center px-[10px] py-[5px] gap-[2px] h-[22px] bg-[rgba(107,107,107,0.2)] rounded-[18px] shrink-0 pointer-events-none">
+                        buttonsHTML += `<a href="javascript:void(0);" class="flex flex-row justify-center items-center px-[10px] py-[5px] gap-[2px] h-[22px] bg-[rgba(107,107,107,0.2)] rounded-[7px] shrink-0 pointer-events-none">
                             <span class="font-inter font-medium text-[10px] leading-[12px] text-center text-[#E3E3E3] whitespace-nowrap">GitHub</span>
                             <div class="w-[10px] h-[10px] flex items-center justify-center shrink-0">
                                 <svg class="w-full h-full fill-[#FFFFFF]" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
@@ -534,13 +965,17 @@
                     ? `font-inter font-normal text-[11px] sm:text-[13px] md:text-[14px] leading-[14px] sm:leading-[17px] text-white/80 text-justify ${mainDescTracking}`
                     : "font-inter font-normal text-[9px] sm:text-[10px] leading-[11px] sm:leading-[13px] text-white/80 text-justify tracking-[-0.03em]";
 
+                const descContent = isMain
+                    ? `${project.desc}.....<button type="button" onclick="openProjectModal(${index})" class="underline text-white hover:text-white/90 cursor-pointer font-normal">More Details</button>`
+                    : project.desc;
+
                 const titleClass = isMain
                     ? "font-inter font-medium text-[14px] sm:text-[18px] md:text-[20px] text-white tracking-[-0.02em] leading-none"
                     : "font-inter font-medium text-[11px] sm:text-[12px] text-white tracking-[-0.02em] leading-none";
 
                 const imgContainerClass = isMain
-                    ? "w-full h-[115px] sm:h-[150px] md:h-[170px] rounded-[14px] sm:rounded-[18px] overflow-hidden bg-black/40 shrink-0"
-                    : "w-full h-[80px] sm:h-[90px] rounded-[12px] overflow-hidden bg-black/40 shrink-0";
+                    ? "w-full h-[115px] sm:h-[150px] md:h-[170px] rounded-[18px] overflow-hidden bg-black/40 shrink-0"
+                    : "w-full h-[80px] sm:h-[90px] rounded-[16px] overflow-hidden bg-black/40 shrink-0";
 
                 const imgTransformClass = isMain
                     ? "w-full h-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-110"
@@ -555,7 +990,7 @@
                             ${tagsHTML}
                         </div>
                         <h3 class="${titleClass}">${project.title}</h3>
-                        <p class="${descClass}">${project.desc}</p>
+                        <p class="${descClass}">${descContent}</p>
                     </div>
                     <div class="flex flex-row items-center gap-[6px] sm:gap-[8px] pt-1 sm:pt-2 w-full">
                         ${buttonsHTML}
