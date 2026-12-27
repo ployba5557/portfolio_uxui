@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pornpailin Phimprao - Portfolio</title>
+    <title>Pornpailin Phimprao -  UX/UI Portfolio</title>
     <!-- ใส่รูปบนแท็บเบราเซอร์ (Favicon) -->
     <link rel="icon" type="image/png" href="img/favicon.png">
     <!-- Tailwind CSS CDN -->
@@ -76,6 +76,34 @@
             opacity: 1;
             transform: translateY(0) scale(1);
         }
+
+        /* ── Skill section (section 4) ──
+           header เลื่อนขึ้น → word cloud เฟดเข้า → Slide out ทีละคำตาม Figma Motion
+           (Skill→ขวา 0ms, Thinking→บน 300ms, Experience→ซ้าย 600ms, Work→ล่าง 900ms, ทุกคำ 300ms ease-out)
+           → Frame 97 (คำที่เหลือ): หมุนตามเข็ม 360° ที่ 1200ms (300ms) แล้ว Opacity 100→0% ที่ 1500ms (500ms) → skill grid fade in */
+        .skill-wrap { zoom: 1; }
+        @media (max-width: 1023px) { .skill-wrap { zoom: .85; } }
+        @media (max-width: 639px)  { .skill-wrap { zoom: .6; } }
+        @media (max-height: 760px) and (min-width: 640px) { .skill-wrap { zoom: .85; } }
+        .skill-cloud, .skill-grid { opacity: 0; }
+        .skill-cloud, .skill-cloud span { pointer-events: none; }
+        .skill-wrap.active .skill-head  { animation: skillHead .5s cubic-bezier(.16,1,.3,1) .25s both; }
+        .skill-wrap.active .skill-cloud { animation: skillFade .25s ease-out .75s both; }
+        .skill-wrap.active .skill-frame { animation: skillFrameRotate .3s ease-out 2.5s both, skillFrameFade .5s ease-out 2.8s both; }
+        .skill-wrap.active .skill-grid  { animation: skillFade .75s ease-out 3.6s both; }
+        .skill-wrap.active .skill-w-skill      { animation: skillOutRight  .3s ease-out 1.3s both; }
+        .skill-wrap.active .skill-w-thinking   { animation: skillOutTop    .3s ease-out 1.6s both; }
+        .skill-wrap.active .skill-w-experience { animation: skillOutLeft   .3s ease-out 1.9s both; }
+        .skill-wrap.active .skill-w-work       { animation: skillOutBottom .3s ease-out 2.2s both; }
+        @keyframes skillHead { from { transform: translateY(var(--drop, 52vh)); } to { transform: none; } }
+        @keyframes skillFade { from { opacity: 0; } to { opacity: 1; } }
+        /* ใช้ property "translate" เพื่อให้เลื่อนตามแกนหน้าจอ แม้คำนั้นหมุน 90° อยู่ */
+        @keyframes skillOutRight { to { translate: 800px 0; visibility: hidden; } }
+        @keyframes skillOutTop { to { translate: 0 -1600px; visibility: hidden; } }
+        @keyframes skillOutLeft { to { translate: -700px 0; visibility: hidden; } }
+        @keyframes skillOutBottom { to { translate: 0 10000px; visibility: hidden; } }
+        @keyframes skillFrameRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes skillFrameFade   { from { opacity: 1; } to { opacity: 0; } }
 
         /* Scrollbar สวยงามสำหรับ Details Modal */
         .details-scroll {
@@ -328,7 +356,7 @@
                                 <li><strong class="font-bold text-white">Contact:</strong> <a
                                         href="mailto:pornpailin.phim@gmail.com"
                                         class="underline hover:opacity-80 font-bold text-white">pornpailin.phim@gmail.com</a>
-                                    | <strong class="font-bold text-white">+(66) 62-932 4735</strong></li>
+                                    | <strong class="font-bold text-white">+(66) 92 356 1211</strong></li>
                             </ul>
                         </div>
                     </div>
@@ -409,6 +437,79 @@
             </div>
         </section>
 
+
+        <!-- ===== Section 4: Skill (What I bring to the table) ===== -->
+        <section id="skill-section" class="section-snap px-4 pt-[70px] pb-6 overflow-hidden">
+            <div data-once class="skill-wrap animate-on-scroll w-full max-w-[1440px] my-auto flex flex-col items-center gap-[50px]">
+                <!-- Header: ตอนเริ่มอยู่ต่ำกว่าตำแหน่งจริง แล้วเลื่อนขึ้นไปด้านบน -->
+                <div class="skill-head flex flex-col items-center gap-[4px] shrink-0">
+                    <h2 class="skill-title font-inter font-light text-[40px] leading-[48px] text-center text-[#E2E2E2] tracking-tight m-0 p-0">Skill</h2>
+                    <p class="skill-sub font-inter font-light text-[20px] leading-[24px] text-center text-white m-0 p-0 whitespace-nowrap">What I bring to the table</p>
+                </div>
+
+                <!-- Frame 97 (569x467): word cloud แล้วตามด้วย skill grid -->
+                <div class="relative w-[569px] h-[467px] shrink-0">
+                    <div class="skill-cloud absolute inset-0" aria-hidden="true">
+                    <div class="skill-frame absolute inset-0">
+                        <span class="skill-w-skill absolute font-inter font-light text-center" style="width:119px;height:77px;left:224px;top:162px;font-size:64px;line-height:77px;color:#E2E2E2;">Skill</span>
+                    <span class="absolute font-inter font-light text-center" style="width:176px;height:48px;left:108px;top:221px;font-size:40px;line-height:48px;color:#B9C4B5;">Hard Skill</span>
+                    <span class="absolute font-inter font-light text-center" style="width:163px;height:48px;left:261px;top:256px;font-size:40px;line-height:48px;color:#C3C3C3;">Soft Skill</span>
+                    <span class="skill-w-work absolute font-inter font-light text-center" style="width:76px;height:39px;left:210px;top:307.5px;font-size:32px;line-height:39px;color:#C3C0C1;transform:rotate(90deg);">Work</span>
+                    <span class="skill-w-experience absolute font-inter font-light text-center" style="width:125px;height:29px;left:136.5px;top:260px;font-size:24px;line-height:29px;color:#888888;">Experience</span>
+                    <span class="absolute font-inter font-light text-center" style="width:85px;height:39px;left:230.5px;top:139px;font-size:32px;line-height:39px;color:#8E8E8E;">Learn</span>
+                    <span class="skill-w-thinking absolute font-inter font-light text-center" style="width:127px;height:39px;left:148px;top:146px;font-size:32px;line-height:39px;color:#C4CAD3;transform:rotate(90deg);">Thinking</span>
+                    <span class="absolute font-inter font-light text-center" style="width:177px;height:29px;left:284px;top:230px;font-size:24px;line-height:29px;color:#9A9A9A;">Job Description</span>
+                    </div>
+                    </div>
+                    <div class="skill-grid absolute inset-0 flex flex-col justify-between items-start">
+                        <div class="flex flex-row items-center gap-[30px]">
+                            <p class="w-[109px] shrink-0 m-0 font-inter font-semibold text-[16px] leading-[19px] text-center text-white">Programming Languages</p>
+                            <div class="flex flex-row items-center gap-[25px]">
+                            <img src="img/project/skill/html.svg" alt="HTML" title="HTML" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/css.svg" alt="CSS" title="CSS" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/csharp.svg" alt="C#" title="C#" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/python.svg" alt="Python" title="Python" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            </div>
+                        </div>
+                        <div class="flex flex-row items-center gap-[30px]">
+                            <p class="w-[109px] shrink-0 m-0 font-inter font-semibold text-[16px] leading-[19px] text-center text-white">Development Tools</p>
+                            <div class="flex flex-row items-center gap-[25px]">
+                            <img src="img/project/skill/github.svg" alt="GitHub" title="GitHub" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/vscode.svg" alt="VS Code" title="VS Code" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/unity.svg" alt="Unity" title="Unity" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            </div>
+                        </div>
+                        <div class="flex flex-row items-center gap-[30px]">
+                            <p class="w-[109px] shrink-0 m-0 font-inter font-semibold text-[16px] leading-[19px] text-center text-white">Design Tools</p>
+                            <div class="flex flex-row items-center gap-[25px]">
+                            <img src="img/project/skill/figma.svg" alt="Figma" title="Figma" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/canva.svg" alt="Canva" title="Canva" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/pixel_studio.svg" alt="Pixel Studio" title="Pixel Studio" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            </div>
+                        </div>
+                        <div class="flex flex-row items-center gap-[30px]">
+                            <p class="w-[109px] shrink-0 m-0 font-inter font-semibold text-[16px] leading-[19px] text-center text-white">Documentation</p>
+                            <div class="flex flex-row items-center gap-[25px]">
+                            <img src="img/project/skill/word.svg" alt="Word" title="Word" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/excel.svg" alt="Excel" title="Excel" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/power_point.svg" alt="PowerPoint" title="PowerPoint" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/notion.svg" alt="Notion" title="Notion" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/trello.svg" alt="Trello" title="Trello" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/jira.svg" alt="Jira" title="Jira" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            </div>
+                        </div>
+                        <div class="flex flex-row items-center gap-[30px]">
+                            <p class="w-[109px] shrink-0 m-0 font-inter font-semibold text-[16px] leading-[19px] text-center text-white">AI Tools</p>
+                            <div class="flex flex-row items-center gap-[25px]">
+                            <img src="img/project/skill/chatgpt.svg" alt="ChatGPT" title="ChatGPT" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/gemini.svg" alt="Gemini" title="Gemini" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <img src="img/project/skill/claude.svg" alt="Claude" title="Claude" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- Details Card Overlay: Portfolio (1200x770, padding 30px 36px 30px 100px on desktop, gap 16px) -->
@@ -483,6 +584,20 @@
             }
         });
 
+        // Skill icons: ถ้าไม่มี .svg ลอง .png ถ้าไม่มีอีกให้แสดงเป็นป้ายชื่อแทน
+        function skillIconFallback(img) {
+            if (img.src.endsWith('.svg') && !img.dataset.triedPng) {
+                img.dataset.triedPng = '1';
+                img.src = img.src.replace(/\.svg$/, '.png');
+                return;
+            }
+            const chip = document.createElement('div');
+            chip.className = img.className + ' rounded-[12px] bg-white/20 flex items-center justify-center text-[10px] font-semibold text-white text-center leading-[12px] px-1';
+            chip.style.cssText = img.style.cssText;
+            chip.textContent = img.alt;
+            img.replaceWith(chip);
+        }
+
         // Nav bar: เลื่อนไปยัง Section (ถ้ามี) แบบนุ่มนวล
         document.querySelectorAll('a[data-nav]').forEach(a => {
             a.addEventListener('click', function (e) {
@@ -519,7 +634,7 @@
                 if (entry.isIntersecting) {
                     if (animTarget) animTarget.classList.add('active');
                 } else {
-                    if (animTarget) animTarget.classList.remove('active');
+                    if (animTarget && !animTarget.hasAttribute('data-once')) animTarget.classList.remove('active');
                 }
             });
         }, observerOptions);
@@ -535,6 +650,7 @@
             {
                 title: "Portfolio",
                 img: "img/project/portfolio/portfolio_card.png",
+                detailImg: "img/project/portfolio/portfolio_detail.png",
                 fallbackImg: "img/project/portfolio/portfolio_smallcard.png",
                 tags: [
                     { name: "HTML", bg: "rgba(244, 100, 40, 0.2)" },
@@ -567,6 +683,7 @@
             {
                 title: "PM Project",
                 img: "img/project/pm_project/pm_project_card.png",
+                detailImg: "img/project/pm_project/pm_project_detail.png",
                 fallbackImg: "img/project/pm_project/pm_project_smallcard.png",
                 tags: [
                     { name: "Figma", bg: "rgba(243, 78, 29, 0.2)" },
@@ -595,6 +712,7 @@
             {
                 title: "Broker Ranking",
                 img: "img/project/broker_ranking/broker_ranking_card.png",
+                detailImg: "img/project/broker_ranking/broker_ranking_detail.png",
                 fallbackImg: "img/project/broker_ranking/broker_ranking_smallcard.png",
                 tags: [
                     { name: "Figma", bg: "rgba(243, 78, 29, 0.2)" },
@@ -623,6 +741,7 @@
             {
                 title: "Settrade Open API",
                 img: "img/project/settrade_openapi/settrade_card.png",
+                detailImg: "img/project/settrade_openapi/settrade_detail.png",
                 fallbackImg: "img/project/settrade_openapi/settrade_smallcard.png",
                 tags: [
                     { name: "Figma", bg: "rgba(243, 78, 29, 0.2)" },
@@ -651,6 +770,7 @@
             {
                 title: "CSC.KU Farming Game",
                 img: "img/project/farming_game/farming_game_card.png",
+                detailImg: "img/project/farming_game/farming_game_detail.png",
                 fallbackImg: "img/project/farming_game/farming_game_smallcard.png",
                 tags: [
                     { name: "Unity", bg: "rgba(0, 0, 0, 0.2)" },
@@ -681,6 +801,7 @@
             {
                 title: "Necinema",
                 img: "img/project/necinema/necinema_card.png",
+                detailImg: "img/project/necinema/necinema_detail.png",
                 fallbackImg: "img/project/necinema/necinema_smallcard.png",
                 tags: [
                     { name: "Figma", bg: "rgba(243, 78, 29, 0.2)" },
@@ -770,8 +891,14 @@
             document.getElementById('modal-project-title').textContent = project.title;
 
             const modalImg = document.getElementById('modal-project-img');
-            modalImg.src = project.img;
-            modalImg.onerror = () => { modalImg.src = project.fallbackImg; };
+            // รูปใน Details card: ใช้ detailImg (รูปความละเอียดสูงสำหรับ Details) ก่อน ถ้าไม่มีไฟล์ค่อยใช้รูป card / smallcard แทน
+            const modalImgChain = [project.detailImg, project.img, project.fallbackImg].filter(Boolean);
+            let modalImgStep = 0;
+            modalImg.onerror = () => {
+                modalImgStep++;
+                if (modalImgStep < modalImgChain.length) modalImg.src = modalImgChain[modalImgStep];
+            };
+            modalImg.src = modalImgChain[0];
             modalImg.alt = project.title;
 
             document.getElementById('modal-project-desc').textContent = project.desc;
