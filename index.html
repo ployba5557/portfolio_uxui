@@ -105,6 +105,24 @@
         @keyframes skillFrameRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         @keyframes skillFrameFade   { from { opacity: 1; } to { opacity: 0; } }
 
+        /* Skill icons: hover แล้วไอคอนลอยขึ้นเล็กน้อย (กรอบ .skill-icon อยู่นิ่ง เพื่อไม่ให้ hover กระพริบตอนเมาส์อยู่ขอบล่าง) */
+        .skill-icon > * { transition: transform .3s ease-out; will-change: transform; }
+        .skill-icon:hover > * { transform: translateY(-8px); }
+        /* ป้ายชื่อไอคอน: เฟดขึ้นใต้ไอคอนตอน hover */
+        .skill-icon { position: relative; }
+        .skill-icon::after {
+            content: attr(data-name);
+            position: absolute; left: 50%; top: calc(100% - 2px);
+            transform: translate(-50%, 4px);
+            padding: 3px 10px; border-radius: 999px;
+            font: 500 12px/15px 'Inter', sans-serif; color: #fff; white-space: nowrap;
+            background: rgba(0, 0, 0, 0.35);
+            -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+            opacity: 0; pointer-events: none; z-index: 5;
+            transition: opacity .3s ease-out, transform .3s ease-out;
+        }
+        .skill-icon:hover::after { opacity: 1; transform: translate(-50%, 0); }
+
         /* Scrollbar สวยงามสำหรับ Details Modal */
         .details-scroll {
             overscroll-behavior: contain;
@@ -159,7 +177,7 @@
     <div
         class="fixed inset-0 w-full h-full overflow-hidden pointer-events-none z-0 bg-[#1A1A1A] flex items-center justify-center">
         <div
-            class="relative w-[1600px] h-[1200px] filter blur-[100px] pointer-events-none opacity-100 scale-100 sm:scale-100 md:scale-100 transition-transform">
+            class="relative w-[1600px] h-[1200px] filter blur-[80px] pointer-events-none opacity-100 scale-100 sm:scale-100 md:scale-100 transition-transform">
             <div class="anim-vec1 absolute bg-[rgba(138,183,228,0.7)] transition-all"></div>
             <div class="anim-vec2 absolute bg-[rgba(35,223,173,0.7)] transition-all"></div>
             <div class="anim-vec3 absolute bg-[rgba(160,227,164,0.7)] transition-all"></div>
@@ -349,9 +367,9 @@
                             class="w-full font-inter font-light text-[12px] sm:text-[14px] md:text-[19px] leading-[17px] sm:leading-[20px] md:leading-[24px] text-[rgba(255,255,255,0.7)] text-left">
                             <p class="mb-1 font-normal text-white/80">Personal Details:</p>
                             <ul class="list-disc list-inside space-y-1 pl-1 text-left">
-                                <li>Date of Birth: 12 Nov 2003 (Age: 23)</li>
+                                <li>Age: 23</li>
                                 <li>Nationality: Thai</li>
-                                <li>Location: Singburi, Thailand</li>
+                                <li>Location: Singburi, Thailand (It can be done in every province.)</li>
                                 <li>Work Setup: Full-time, Hybrid, Remote, Contract</li>
                                 <li><strong class="font-bold text-white">Contact:</strong> <a
                                         href="mailto:pornpailin.phim@gmail.com"
@@ -465,45 +483,45 @@
                         <div class="flex flex-row items-center gap-[30px]">
                             <p class="w-[109px] shrink-0 m-0 font-inter font-semibold text-[16px] leading-[19px] text-center text-white">Programming Languages</p>
                             <div class="flex flex-row items-center gap-[25px]">
-                            <img src="img/project/skill/html.svg" alt="HTML" title="HTML" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/css.svg" alt="CSS" title="CSS" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/csharp.svg" alt="C#" title="C#" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/python.svg" alt="Python" title="Python" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="HTML"><img src="img/project/skill/html.svg" alt="HTML" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="CSS"><img src="img/project/skill/css.svg" alt="CSS" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="C#"><img src="img/project/skill/csharp.svg" alt="C#" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="Python"><img src="img/project/skill/python.svg" alt="Python" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
                             </div>
                         </div>
                         <div class="flex flex-row items-center gap-[30px]">
                             <p class="w-[109px] shrink-0 m-0 font-inter font-semibold text-[16px] leading-[19px] text-center text-white">Development Tools</p>
                             <div class="flex flex-row items-center gap-[25px]">
-                            <img src="img/project/skill/github.svg" alt="GitHub" title="GitHub" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/vscode.svg" alt="VS Code" title="VS Code" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/unity.svg" alt="Unity" title="Unity" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="GitHub"><img src="img/project/skill/github.svg" alt="GitHub" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="VS Code"><img src="img/project/skill/vscode.svg" alt="VS Code" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="Unity"><img src="img/project/skill/unity.svg" alt="Unity" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
                             </div>
                         </div>
                         <div class="flex flex-row items-center gap-[30px]">
                             <p class="w-[109px] shrink-0 m-0 font-inter font-semibold text-[16px] leading-[19px] text-center text-white">Design Tools</p>
                             <div class="flex flex-row items-center gap-[25px]">
-                            <img src="img/project/skill/figma.svg" alt="Figma" title="Figma" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/canva.svg" alt="Canva" title="Canva" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/pixel_studio.svg" alt="Pixel Studio" title="Pixel Studio" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="Figma"><img src="img/project/skill/figma.svg" alt="Figma" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="Canva"><img src="img/project/skill/canva.svg" alt="Canva" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="Pixel Studio"><img src="img/project/skill/pixel_studio.svg" alt="Pixel Studio" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
                             </div>
                         </div>
                         <div class="flex flex-row items-center gap-[30px]">
                             <p class="w-[109px] shrink-0 m-0 font-inter font-semibold text-[16px] leading-[19px] text-center text-white">Documentation</p>
                             <div class="flex flex-row items-center gap-[25px]">
-                            <img src="img/project/skill/word.svg" alt="Word" title="Word" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/excel.svg" alt="Excel" title="Excel" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/power_point.svg" alt="PowerPoint" title="PowerPoint" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/notion.svg" alt="Notion" title="Notion" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/trello.svg" alt="Trello" title="Trello" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/jira.svg" alt="Jira" title="Jira" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="Word"><img src="img/project/skill/word.svg" alt="Word" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="Excel"><img src="img/project/skill/excel.svg" alt="Excel" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="PowerPoint"><img src="img/project/skill/power_point.svg" alt="PowerPoint" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="Notion"><img src="img/project/skill/notion.svg" alt="Notion" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="Trello"><img src="img/project/skill/trello.svg" alt="Trello" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="Jira"><img src="img/project/skill/jira.svg" alt="Jira" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
                             </div>
                         </div>
                         <div class="flex flex-row items-center gap-[30px]">
                             <p class="w-[109px] shrink-0 m-0 font-inter font-semibold text-[16px] leading-[19px] text-center text-white">AI Tools</p>
                             <div class="flex flex-row items-center gap-[25px]">
-                            <img src="img/project/skill/chatgpt.svg" alt="ChatGPT" title="ChatGPT" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/gemini.svg" alt="Gemini" title="Gemini" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
-                            <img src="img/project/skill/claude.svg" alt="Claude" title="Claude" onerror="skillIconFallback(this)" class="w-[50px] h-[50px] object-contain">
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="ChatGPT"><img src="img/project/skill/chatgpt.svg" alt="ChatGPT" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="Gemini"><img src="img/project/skill/gemini.svg" alt="Gemini" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
+                            <div class="skill-icon w-[50px] h-[50px] shrink-0" data-name="Claude"><img src="img/project/skill/claude.svg" alt="Claude" onerror="skillIconFallback(this)" class="w-full h-full object-contain"></div>
                             </div>
                         </div>
                     </div>
